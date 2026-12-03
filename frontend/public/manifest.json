@@ -1,7 +1,7 @@
 {
-  "name": "openGym",
-  "short_name": "openGym",
-  "description": "Personal gym & body weight tracker",
+  "name": "Winonela Pilates",
+  "short_name": "Winonela",
+  "description": "Winonela Pilates training app",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

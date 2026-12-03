@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;

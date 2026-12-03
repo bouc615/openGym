@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;

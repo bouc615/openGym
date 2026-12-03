@@ -1,3 +1,5 @@
+import { BRAND } from './brand.js'
+
 /**
  * Whether "Continue without account" may be offered, given the public config from /api/config.
  *
@@ -12,4 +14,6 @@
  * @param {{allow_guest?: boolean}|null|undefined} config Parsed /api/config body, or null.
  * @returns {boolean} true when the guest entrance may be shown and used.
  */
-export const guestAllowed = config => !(config && config.allow_guest === false)
+export const guestAllowed = config => BRAND.requireServerChoice
+  ? !(config && config.allow_guest === false)
+  : true

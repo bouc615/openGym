@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -17,7 +17,7 @@ import org.json.JSONObject;
  * PendingIntents reach it.
  */
 public class WidgetActionReceiver extends BroadcastReceiver {
-    static final String ACTION = "ch.duartesantos.opengym.WIDGET_SET";
+    static final String ACTION = "com.winonela.pilates.WIDGET_SET";
     static final String EXTRA_OP = "op";
     static final String[] OPS = { "w-", "w+", "r-", "r+", "s-", "s+", "log" };
     private static final Object LOCK = new Object();

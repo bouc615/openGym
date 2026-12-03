@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -79,12 +79,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.Text
-import ch.duartesantos.opengym.wear.Haptics
-import ch.duartesantos.opengym.wear.Medal
-import ch.duartesantos.opengym.wear.R
-import ch.duartesantos.opengym.wear.RecordLine
-import ch.duartesantos.opengym.wear.WearStore
-import ch.duartesantos.opengym.wear.WorkoutSummary
+import com.winonela.pilates.wear.Haptics
+import com.winonela.pilates.wear.Medal
+import com.winonela.pilates.wear.R
+import com.winonela.pilates.wear.RecordLine
+import com.winonela.pilates.wear.WearStore
+import com.winonela.pilates.wear.WorkoutSummary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale

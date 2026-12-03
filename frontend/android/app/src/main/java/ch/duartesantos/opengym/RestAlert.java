@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -33,15 +33,15 @@ import org.json.JSONObject;
  * the user also allows notifications there.
  */
 public final class RestAlert {
-    static final String ACTION = "ch.duartesantos.opengym.action.REST_OVER";
-    static final String ACTION_PAUSE = "ch.duartesantos.opengym.rest.PAUSE";
-    static final String ACTION_MINUS = "ch.duartesantos.opengym.rest.MINUS";
-    static final String ACTION_PLUS = "ch.duartesantos.opengym.rest.PLUS";
-    static final String ACTION_SKIP = "ch.duartesantos.opengym.rest.SKIP";
-    static final String ACTION_ACCENT = "ch.duartesantos.opengym.rest.ACCENT";
-    static final String ACTION_HOLD = "ch.duartesantos.opengym.rest.HOLD";
+    static final String ACTION = "com.winonela.pilates.action.REST_OVER";
+    static final String ACTION_PAUSE = "com.winonela.pilates.rest.PAUSE";
+    static final String ACTION_MINUS = "com.winonela.pilates.rest.MINUS";
+    static final String ACTION_PLUS = "com.winonela.pilates.rest.PLUS";
+    static final String ACTION_SKIP = "com.winonela.pilates.rest.SKIP";
+    static final String ACTION_ACCENT = "com.winonela.pilates.rest.ACCENT";
+    static final String ACTION_HOLD = "com.winonela.pilates.rest.HOLD";
     // The workout card changed (WorkoutNotification): the countdown draws its next-set line again.
-    static final String ACTION_REFRESH = "ch.duartesantos.opengym.rest.REFRESH";
+    static final String ACTION_REFRESH = "com.winonela.pilates.rest.REFRESH";
     private static final String LAST_PREFS = "opengym_rest_last";
     static final String CHANNEL_ID = "rest-over";
     /**

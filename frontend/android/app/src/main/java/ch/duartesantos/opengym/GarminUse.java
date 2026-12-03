@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 /**
  * What opening Settings → Garmin (it asks every 3 s) does to the Garmin link's state (GarminLink,

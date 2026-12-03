@@ -4,12 +4,12 @@
 // in Settings (lib/default-lang.js rememberLangPick), so a guest's choice never overwrites the
 // language of an account that signs in afterwards.
 import { useStore } from '../store/useStore.js'
-import { t, LANGS, INSTR_LANGS, getLang, setLang, baseLang, useLang } from '../lib/i18n.js'
+import { t, SUPPORTED_LANGS, INSTR_LANGS, getLang, setLang, baseLang, useLang } from '../lib/i18n.js'
 import { rememberLangPick } from '../lib/default-lang.js'
 import { openSelectSheet, Button } from './ui.jsx'
 
 /** Settings → Language's choices: every pack by its own name, and a note where instructions stay English. */
-export const languageOptions = () => Object.entries(LANGS).map(([k, name]) => ({
+export const languageOptions = () => Object.entries(SUPPORTED_LANGS).map(([k, name]) => ({
   value: k, label: name,
   subtitle: INSTR_LANGS.includes(k) ? null : t("Exercise instructions aren't translated into this language yet, so they stay in English."),
 }))
@@ -23,8 +23,8 @@ export default function LanguageChip() {
     setLang(v, S?.enParens?.[baseLang(v)] ?? true, S?.enOnly?.[baseLang(v)] === true)
   }
   return <Button size="sm" icon="globe" trailingIcon="chevronDown" className="lang-chip"
-    aria-haspopup="dialog" aria-label={t('Language') + ': ' + (LANGS[cur] || cur)}
+    aria-haspopup="dialog" aria-label={t('Language') + ': ' + (SUPPORTED_LANGS[cur] || SUPPORTED_LANGS.en)}
     onClick={() => openSelectSheet({ title: t('Language'), value: cur, options: languageOptions(), onChange: pick })}>
-    {LANGS[cur] || cur}
+    {SUPPORTED_LANGS[cur] || SUPPORTED_LANGS.en}
   </Button>
 }

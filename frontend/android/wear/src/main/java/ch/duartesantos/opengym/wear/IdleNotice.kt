@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,7 +20,7 @@ import java.util.Date
 object IdleNotice {
     private const val CHANNEL = "still-training"
     private const val ID = 4100
-    const val ACTION_KEEP = "ch.duartesantos.opengym.wear.KEEP_GOING"
+    const val ACTION_KEEP = "com.winonela.pilates.wear.KEEP_GOING"
     const val EXTRA_PAGE = "page"
 
     fun post(ctx: Context, left: Boolean, endsAt: Long?) {

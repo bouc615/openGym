@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import android.content.Context
 import android.content.Intent
@@ -20,10 +20,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.material3.AppScaffold
-import ch.duartesantos.opengym.wear.ui.Accent
-import ch.duartesantos.opengym.wear.ui.OgTimeText
-import ch.duartesantos.opengym.wear.ui.OpenGymTheme
-import ch.duartesantos.opengym.wear.ui.WearApp
+import com.winonela.pilates.wear.ui.Accent
+import com.winonela.pilates.wear.ui.OgTimeText
+import com.winonela.pilates.wear.ui.OpenGymTheme
+import com.winonela.pilates.wear.ui.WearApp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -167,7 +167,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Debug builds only: `adb shell am start -n <pkg>/ch.duartesantos.opengym.wear.MainActivity --es demo rest`
+     * Debug builds only: `adb shell am start -n <pkg>/com.winonela.pilates.wear.MainActivity --es demo rest`
      * shows one screen with the demo workout in src/debug/assets (text and numbers, no media), for
      * the screenshots in the docs and the store listing. `--es ambient 1` draws it as Always On,
      * `--es lang de` in another of the app's languages.

@@ -24,6 +24,14 @@ services:
       # X-Forwarded-For / X-Real-IP with the real peer — so the sign-in throttle may count
       # requests by those headers instead of lumping everyone in as "the web container".
       - TRUST_PROXY=${TRUST_PROXY:-1}
+      # Winonela build: keep source available but turn off unrelated upstream services.
+      - COACH_DISABLED=1
+      - LIBRARY=off
+      - SHARING=off
+      - TRAINERS=0
+      - API_TOKENS=off
+      - MCP=off
+      - DEFAULT_LANG=en
     volumes:
       - ./data:/data         # users, passkeys, per-user state, session secret — BACK THIS UP
                              # (and uploads/: the photos and videos of custom exercises)

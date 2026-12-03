@@ -12,14 +12,16 @@
 // main.jsx) and never changes while the app runs. Pure on purpose: no imports but modules.js, so
 // any helper can ask without a cycle.
 import { setUnavailableModules } from './modules.js'
+import { BRAND_DISABLED_CARDS, BRAND_DISABLED_MODULES } from './brand.js'
 
 // The modules that are nothing but network: off and out of Settings → Modules in this build.
-export const OFFLINE_OFF_MODULES = ['coach', 'integrations', 'community']
+export const OFFLINE_OFF_MODULES = [...new Set([...BRAND_DISABLED_MODULES, 'coach', 'integrations', 'community'])]
 // The Integrations cards (lib/integrations.js) that would need the network.
 // opennutrition: the sister-app link (lib/sister-nutrition.js, gm-hooks) talks to another server.
-export const OFFLINE_OFF_CARDS = ['hevy', 'strava', 'webdav', 'calendar', 'webhook', 'coach', 'mcp', 'opennutrition']
+export const OFFLINE_OFF_CARDS = [...new Set([...BRAND_DISABLED_CARDS, 'hevy', 'strava', 'webdav', 'calendar', 'webhook', 'coach', 'mcp', 'opennutrition'])]
 
 let offline = false
+setUnavailableModules(BRAND_DISABLED_MODULES)
 const subs = new Set()
 
 /** Whether this is openGym Offline, the build without the INTERNET permission. */
@@ -32,7 +34,7 @@ export function setOfflineBuild(v) {
   v = !!v
   if (v === offline) return
   offline = v
-  setUnavailableModules(v ? OFFLINE_OFF_MODULES : [])
+  setUnavailableModules(v ? OFFLINE_OFF_MODULES : BRAND_DISABLED_MODULES)
   subs.forEach(fn => { try { fn() } catch { /* a listener's own trouble */ } })
 }
 

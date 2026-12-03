@@ -5,22 +5,22 @@
 
 import { useSyncExternalStore } from 'react'
 import {
-  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
+  LANGS, SUPPORTED_LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
   getLang, dateLocale, t, tn, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
   baseLang, derivePack, _setLangState, exerciseNameClass, exerciseOwnName, exerciseOwnNameClass, exerciseAsTypedClass, descFor, instrTranslated, _setDetailsLoader, _setDetails, _detailsFailed
 } from './i18n-core.js'
 
 export {
-  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
+  LANGS, SUPPORTED_LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
   getLang, dateLocale, t, tn, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameSearchText, exerciseNameClass, exerciseOwnName, exerciseOwnNameClass, exerciseAsTypedClass, baseLang
 }
 
 // Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are
 // lazy, so the production bundle ships English only until another language is selected.
-const localePacks = import.meta.glob('../locales/*.js')
-const instrPacks = import.meta.glob('../instr/*.js')
-const exerciseNamePacks = import.meta.glob('../exercise-names/*.js')
-const descPacks = import.meta.glob('../exercise-desc/*.js')
+const localePacks = import.meta.glob(['../locales/en.js', '../locales/zh.js'])
+const instrPacks = import.meta.glob(['../instr/en.js', '../instr/zh.js'])
+const exerciseNamePacks = import.meta.glob(['../exercise-names/en.js', '../exercise-names/zh.js'])
+const descPacks = import.meta.glob(['../exercise-desc/en.js', '../exercise-desc/zh.js'])
 
 // English steps and descriptions, plus the language's own descriptions where it has some: fetched
 // the first time any screen asks for an exercise's details (i18n-core askDetails), and again for
@@ -53,7 +53,7 @@ let lastShowEn = undefined
 let lastEnOnly = undefined
 
 export async function setLang(l, showEn, enOnly) {
-  if (!LANGS[l]) l = 'en'
+  if (!SUPPORTED_LANGS[l]) l = 'en'
   const show = showEn !== false
   const only = enOnly === true
   // Both display switches participate in the early-exit, so toggling the parens or the

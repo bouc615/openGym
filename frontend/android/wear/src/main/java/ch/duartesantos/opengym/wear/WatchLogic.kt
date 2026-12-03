@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject

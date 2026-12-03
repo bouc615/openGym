@@ -1,12 +1,12 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.scaleIn
-import ch.duartesantos.opengym.wear.RestMath
-import ch.duartesantos.opengym.wear.Stills
+import com.winonela.pilates.wear.RestMath
+import com.winonela.pilates.wear.Stills
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
@@ -67,7 +67,7 @@ import androidx.wear.compose.foundation.pager.PagerDefaults
 import androidx.wear.compose.foundation.pager.VerticalPager
 import androidx.wear.compose.material3.VerticalPageIndicator
 import androidx.wear.compose.material3.VerticalPagerScaffold
-import ch.duartesantos.opengym.wear.Metrics
+import com.winonela.pilates.wear.Metrics
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -119,32 +119,32 @@ import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.curvedText
 import androidx.wear.compose.material3.timeTextCurvedText
 import androidx.wear.compose.material3.timeTextSeparator
-import ch.duartesantos.opengym.wear.BuildConfig
-import ch.duartesantos.opengym.wear.Effort
-import ch.duartesantos.opengym.wear.Entry
-import ch.duartesantos.opengym.wear.Fix
-import ch.duartesantos.opengym.wear.Keypad
-import ch.duartesantos.opengym.wear.Overview
-import ch.duartesantos.opengym.wear.Page
-import ch.duartesantos.opengym.wear.MediaControls
-import ch.duartesantos.opengym.wear.PhoneLink
-import ch.duartesantos.opengym.wear.Plan
-import ch.duartesantos.opengym.wear.R
-import ch.duartesantos.opengym.wear.ReadySession
-import ch.duartesantos.opengym.wear.Rest
-import ch.duartesantos.opengym.wear.SessionCore
-import ch.duartesantos.opengym.wear.SetNav
-import ch.duartesantos.opengym.wear.SetRef
-import ch.duartesantos.opengym.wear.SyncState
-import ch.duartesantos.opengym.wear.TopLine
-import ch.duartesantos.opengym.wear.WearStore
-import ch.duartesantos.opengym.wear.WeighIn
-import ch.duartesantos.opengym.wear.DailyForm
-import ch.duartesantos.opengym.wear.RoundEdge
-import ch.duartesantos.opengym.wear.TitleFit
-import ch.duartesantos.opengym.wear.WorkoutSummary
-import ch.duartesantos.opengym.wear.nextSetNumbers
-import ch.duartesantos.opengym.wear.nudge
+import com.winonela.pilates.wear.BuildConfig
+import com.winonela.pilates.wear.Effort
+import com.winonela.pilates.wear.Entry
+import com.winonela.pilates.wear.Fix
+import com.winonela.pilates.wear.Keypad
+import com.winonela.pilates.wear.Overview
+import com.winonela.pilates.wear.Page
+import com.winonela.pilates.wear.MediaControls
+import com.winonela.pilates.wear.PhoneLink
+import com.winonela.pilates.wear.Plan
+import com.winonela.pilates.wear.R
+import com.winonela.pilates.wear.ReadySession
+import com.winonela.pilates.wear.Rest
+import com.winonela.pilates.wear.SessionCore
+import com.winonela.pilates.wear.SetNav
+import com.winonela.pilates.wear.SetRef
+import com.winonela.pilates.wear.SyncState
+import com.winonela.pilates.wear.TopLine
+import com.winonela.pilates.wear.WearStore
+import com.winonela.pilates.wear.WeighIn
+import com.winonela.pilates.wear.DailyForm
+import com.winonela.pilates.wear.RoundEdge
+import com.winonela.pilates.wear.TitleFit
+import com.winonela.pilates.wear.WorkoutSummary
+import com.winonela.pilates.wear.nextSetNumbers
+import com.winonela.pilates.wear.nudge
 
 /* ---------- the app: one screen at a time, fading into each other ---------- */
 
@@ -274,7 +274,7 @@ fun rememberSync(): SyncState {
 /* ---------- the start screen ---------- */
 
 @Composable
-fun StartScreen(s: ch.duartesantos.opengym.wear.SessionState) {
+fun StartScreen(s: com.winonela.pilates.wear.SessionState) {
     val list = rememberTransformingLazyColumnState()
     val file by WearStore.routines.collectAsState()
     val ready = Plan.merged(s.ready, s.routinesHash, file)
@@ -858,7 +858,7 @@ private fun FixEffort(kind: String, fix: Fix?) {
 
 /** Past the last set, or an exercise with nothing left (picked on the Overview after it was done). */
 @Composable
-fun DonePanel(s: ch.duartesantos.opengym.wear.SessionState) {
+fun DonePanel(s: com.winonela.pilates.wear.SessionState) {
     val a = LocalAccent.current
     val e = WearStore.entry()
     val atEnd = Overview.atEnd(s)
@@ -1250,7 +1250,7 @@ private fun NoteButton(shown: String) {
 
 /** One exercise on the Overview: its mark (on now, done, still to do), its name and its sets. */
 @Composable
-private fun OverviewRowView(row: ch.duartesantos.opengym.wear.OverviewRow, enabled: Boolean, wid: String?, showClip: Boolean?) {
+private fun OverviewRowView(row: com.winonela.pilates.wear.OverviewRow, enabled: Boolean, wid: String?, showClip: Boolean?) {
     val a = LocalAccent.current
     val dim = LocalAmbient.current
     val version by WearStore.stillsVersion.collectAsState()

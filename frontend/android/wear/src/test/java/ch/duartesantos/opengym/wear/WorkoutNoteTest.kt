@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals

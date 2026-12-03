@@ -18,6 +18,7 @@ import { buildPlanBundle } from '../lib/plan-share.js'
 import { routineLink, routinePayloadFromUrl, ownPayloadFromLocation, ownServer, decodePayload, readRoutineBundle, importRoutineLink, FROM_MAX } from '../lib/routine-link.js'
 import { libraryLinkFromUrl } from '../lib/library-link.js'
 import { openLibraryLink } from './LibraryLink.jsx'
+import { BRAND } from '../lib/brand.js'
 import { Button, Switch } from './ui.jsx'
 import Icon from './Icon.jsx'
 
@@ -203,6 +204,7 @@ export function useRoutineLinks(ready) {
   const pending = useRef(BOOT)
   readyRef.current = ready
   useEffect(() => {
+    if (!BRAND.routineLinksEnabled) return
     const take = item => {
       if (readyRef.current) openIncoming(item)
       else pending.current = item

@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -25,7 +25,7 @@ import org.json.JSONObject;
  * watch, what the watch put (its events) is put here, where the real WatchListenerService and the
  * real page take over. Everything but the radio is the shipped code.
  *
- *   adb shell am broadcast -a ch.duartesantos.opengym.WATCH_RIG -p <pkg> --es do items
+ *   adb shell am broadcast -a com.winonela.pilates.WATCH_RIG -p <pkg> --es do items
  *       files/rig-items.json: { snapshot, at, events: [ids in the Data Layer], queue: [...] }
  *   ... --es do put-events     files/rig-events.json [{ id, seq, event }] become /opengym/event/<id> items
  */

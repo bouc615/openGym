@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
@@ -38,9 +38,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.Text
-import ch.duartesantos.opengym.wear.Metrics
-import ch.duartesantos.opengym.wear.R
-import ch.duartesantos.opengym.wear.WearStore
+import com.winonela.pilates.wear.Metrics
+import com.winonela.pilates.wear.R
+import com.winonela.pilates.wear.WearStore
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt

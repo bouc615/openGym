@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.app.job.JobParameters;
 import android.app.job.JobService;

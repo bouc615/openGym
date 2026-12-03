@@ -7,6 +7,7 @@ import { registerCustom, healCustomEx } from '../lib/exercises.js'
 import { syncGymInventory } from '../lib/gym-inventory.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { rememberDefaultLang } from '../lib/default-lang.js'
+import { BRAND } from '../lib/brand.js'
 import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/mobile.js'
@@ -346,6 +347,10 @@ export function freshState() {
   const s = clone(DEF)
   s.lang = detectedLang()
   s.langAuto = true
+  if (!BRAND.requireServerChoice) {
+    s.theme = 'light'
+    s.accent = 'pink'
+  }
   s.weighIn = false
   // Exercise animations: Small (v1.3.11), a thumbnail beside the exercise name that a tap opens,
   // so the first set is on screen without scrolling. DEF stays 'full' for a profile saved before.
@@ -356,8 +361,8 @@ export function freshState() {
   // The first workout asks once how it should look, one exercise per page or the whole list
   // (components/LayoutPick.jsx). DEF has no mark: a profile from before never gets asked.
   s.layoutAsk = true
-  // The brand's green (1.4.5). DEF stays on the old green, so only a copy made here gets this.
-  s.accent = NEW_ACCENT
+  // The generic build starts with its brand accent. Pilates starts with a light pink palette.
+  s.accent = BRAND.requireServerChoice ? NEW_ACCENT : 'pink'
   return s
 }
 
@@ -376,6 +381,10 @@ function loadState() {
     if (raw) {
       const saved = JSON.parse(raw)
       const s = sanitizeAccent(Object.assign(clone(DEF), saved))
+      if (!BRAND.requireServerChoice && saved.theme === 'dark' && saved.accent === 'lime') {
+        s.theme = 'light'
+        s.accent = 'pink'
+      }
       if (!saved.lang) s.lang = detectedLang()
       return s
     }
@@ -2286,7 +2295,7 @@ export const useStore = create((set, get) => {
         // Only a genuinely first launch — nothing chosen yet and nothing to lose either — offers
         // the choice. Picking local (even with no data yet) persists that choice below and this
         // never asks again.
-        finishBoot({ needsMobileOnboarding: !remote && !hasData(get().S) })
+        finishBoot({ needsMobileOnboarding: BRAND.requireServerChoice && !remote && !hasData(get().S) })
         return
       }
       // Demo build (GitHub Pages): no backend at all — seed once, stay in guest mode.

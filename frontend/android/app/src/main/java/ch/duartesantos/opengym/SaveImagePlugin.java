@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;

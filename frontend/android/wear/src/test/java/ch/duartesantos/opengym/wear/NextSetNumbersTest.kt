@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

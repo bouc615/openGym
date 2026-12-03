@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 
 /** The APK from GitHub and opengym.ch installs its own updates (InstallPlugin). */

@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.content.ActivityNotFoundException;
 import android.content.Context;

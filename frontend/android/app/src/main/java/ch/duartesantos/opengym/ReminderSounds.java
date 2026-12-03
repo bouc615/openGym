@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 /**
  * A sound for each kind of reminder (v1.4.5, lib/reminder-sounds.js): the workout day and the

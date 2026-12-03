@@ -14,9 +14,10 @@
 // languages — and the state is synced: a derived language stored in it would be pushed by one
 // device, pulled by the other, re-derived there and pushed back, round after round. `lang` is
 // only written when someone picks one in Settings, which also clears the mark.
-import { LANGS } from './i18n-core.js'
+import { SUPPORTED_LANGS } from './i18n-core.js'
+import { BRAND } from './brand.js'
 
-const KEYS = Object.keys(LANGS)
+const KEYS = Object.keys(SUPPORTED_LANGS)
 
 /** A language tag ('pt-BR', 'pt_br', 'de-AT', 'en-US') as one of LANGS' keys, or null. */
 export function matchLocale(tag) {
@@ -35,9 +36,7 @@ export function matchLocale(tag) {
 /** The language a copy that never chose one should be in, or null for a copy that chose. */
 export function autoLang(S, config, navLangs = []) {
   if (!S || S.langAuto !== true) return null
-  return matchLocale(config?.default_lang)
-    || (navLangs || []).map(matchLocale).find(Boolean)
-    || 'en'
+  return matchLocale(config?.default_lang) || BRAND.defaultLanguage
 }
 
 // The instance's DEFAULT_LANG as last seen on this device, so a boot does not show the browser's

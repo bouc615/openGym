@@ -1,0 +1,276 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
+import { t } from '../lib/i18n.js'
+import { MOBILE } from '../lib/mobile.js'
+import { BRAND } from '../lib/brand.js'
+import { completeAccountRecovery, getWinonelaAccount, normalizeAccountEmail, registerAccount, requestAccountRecovery, resolveAccountEmail, setLegacyAccountPassword, supabase } from '../lib/winonela-account.js'
+import { Button, Row, Section } from './ui.jsx'
+
+const toast = value => useUI.getState().toast(value)
+let authSnapshot = { ready: false, session: null }
+const authSubscribers = new Set()
+const publishAuth = session => {
+  authSnapshot = { ready: true, session }
+  authSubscribers.forEach(listener => listener())
+}
+const subscribeAuth = listener => { authSubscribers.add(listener); return () => authSubscribers.delete(listener) }
+export function useWinonelaAuth() { return useSyncExternalStore(subscribeAuth, () => authSnapshot, () => authSnapshot) }
+
+export function WinonelaLoginPage() {
+  const navigate = useNavigate()
+  const [step, setStep] = useState('email')
+  const [email, setEmail] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [password, setPassword] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const submit = async event => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      if (step === 'email') {
+        const normalized = normalizeAccountEmail(email)
+        const result = await resolveAccountEmail(normalized)
+        setEmail(normalized)
+        setStep(result.kind === 'new' ? 'register' : result.kind === 'legacy-password' ? 'legacy-password' : 'password')
+      } else if (step === 'recover') {
+        await requestAccountRecovery(email)
+        setNotice('If this email belongs to an account, a password reset link has been sent.')
+      } else {
+        if (step !== 'password' && password.length < 10) throw new Error('Use at least 10 characters for your password.')
+        if (step !== 'password' && password !== again) throw new Error('The passwords do not match.')
+        if (step === 'register' && !nickname.trim()) throw new Error('Enter a nickname.')
+        const result = step === 'register'
+          ? await registerAccount({ email, password, nickname })
+          : step === 'legacy-password'
+            ? await setLegacyAccountPassword({ email, password })
+            : await supabase.auth.signInWithPassword({ email: normalizeAccountEmail(email), password })
+        if (result.error) throw result.error
+        navigate('/home', { replace: true })
+      }
+    } catch (cause) { setError(cause?.message || 'Could not continue. Please try again.') }
+    finally { setBusy(false) }
+  }
+  const input = (value, setValue, props = {}) => <input className="input" value={value} onChange={e => setValue(e.target.value)} disabled={busy} {...props} />
+  const heading = step === 'email' ? 'Sign in with email' : step === 'password' ? 'Enter your password' : step === 'register' ? 'Create your account' : step === 'legacy-password' ? 'Set your password' : 'Reset your password'
+  return <main className="narrow" style={{ display:'flex', flexDirection:'column', justifyContent:'center', minHeight:'82vh', textAlign:'center' }}>
+    <img src="/winonela-logo-black.svg" alt={BRAND.name} width="186" height="38" style={{ alignSelf:'center', width:186, height:'auto', marginBottom:24 }} />
+    <h2 style={{ fontSize:20, margin:'0 0 18px' }}>{heading}</h2>
+    {step === 'legacy-password' && <p className="muted small">We found your Winonela account. Set a password to finish signing in.</p>}
+    <form onSubmit={submit} style={{ display:'grid', gap:10 }}>
+      {(step === 'email' || step === 'recover') && input(email, setEmail, { type:'email', autoComplete:'email', autoCapitalize:'none', placeholder:'Email', required:true, maxLength:254, autoFocus:true })}
+      {step !== 'email' && step !== 'recover' && <div className="muted small">{email}</div>}
+      {step === 'register' && input(nickname, setNickname, { placeholder:'Nickname', autoComplete:'nickname', maxLength:40, required:true })}
+      {['password','register','legacy-password'].includes(step) && input(password, setPassword, { type:'password', placeholder:step === 'password' ? 'Password' : 'Password (10 characters minimum)', autoComplete:step === 'password' ? 'current-password' : 'new-password', minLength:step === 'password' ? undefined : 10, maxLength:128, required:true })}
+      {['register','legacy-password'].includes(step) && input(again, setAgain, { type:'password', placeholder:'Confirm password', autoComplete:'new-password', minLength:10, maxLength:128, required:true })}
+      {error && <div className="small" role="alert" style={{color:'var(--red)'}}>{error}</div>}
+      {notice && <div className="small muted" role="status">{notice}</div>}
+      <Button type="submit" variant="primary" disabled={busy}>{busy ? 'Please wait…' : step === 'email' ? 'Continue' : step === 'password' ? 'Sign in' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>
+    </form>
+    {step === 'email' ? <div className="dim small" style={{marginTop:20}}>New to Winonela? An account will be created automatically.</div> : step === 'recover' ? <div style={{marginTop:14}}>
+      <Button type="button" variant="ghost" size="sm" onClick={() => {setStep('password');setError('');setNotice('')}}>Back to sign in</Button>
+    </div> : <div style={{marginTop:14}}>
+      {step === 'password' && <Button type="button" variant="ghost" size="sm" onClick={() => {setStep('recover');setError('')}}>Forgot password?</Button>}
+    </div>}
+  </main>
+}
+
+function AccountAccessSheet({ close, initialMode = 'login' }) {
+  const setGuest = useStore(s => s.setGuest)
+  const [mode, setMode] = useState(initialMode)
+  const [email, setEmail] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [password, setPassword] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  const submit = async event => {
+    event?.preventDefault?.()
+    if (busy) return
+    setBusy(true); setError(''); setMessage('')
+    try {
+      if (mode === 'register') {
+        if (password.length < 10) throw new Error(t('Use at least 10 characters for your password.'))
+        if (password !== again) throw new Error(t('The passwords do not match.'))
+        if (!nickname.trim()) throw new Error(t('Enter a nickname.'))
+        const { error: signInError } = await registerAccount({ email, password, nickname })
+        if (signInError) throw signInError
+        setGuest(true); close(); toast(t('Your account is ready.'))
+      } else if (mode === 'login') {
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: normalizeAccountEmail(email), password })
+        if (signInError) throw signInError
+        setGuest(true); close(); toast(t('Welcome back.'))
+      } else if (mode === 'recover') {
+        await requestAccountRecovery(email)
+        setMessage(t('If this email belongs to a Winonela account, we sent a secure password link.'))
+      } else if (mode === 'set-password') {
+        if (password.length < 10) throw new Error(t('Use at least 10 characters for your password.'))
+        if (password !== again) throw new Error(t('The passwords do not match.'))
+        const { error: updateError } = await supabase.auth.updateUser({ password })
+        if (updateError) throw updateError
+        const linked = await completeAccountRecovery()
+        setGuest(true); close()
+        toast(linked.linked ? t('Your legacy Winonela profile is ready.') : t('Your password has been updated.'))
+      }
+    } catch (cause) {
+      if (cause?.status === 409 && String(cause.message).includes('historical Winonela account')) {
+        setMode('set-password'); setEmail(normalizeAccountEmail(email)); setError(t('Set a password to continue with your historical Winonela account.'))
+        return
+      }
+      setError(cause?.message || t('Account request failed. Please try again.'))
+    } finally { setBusy(false) }
+  }
+
+  const input = (value, setValue, props = {}) => <input className="input" value={value}
+    onChange={event => setValue(event.target.value)} disabled={busy} {...props} />
+
+  if (mode === 'sent') return <>
+    <h3>{t('Check your email')}</h3>
+    <div className="muted small">{message}</div>
+    <div style={{ height: 14 }} /><Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+
+  return <form onSubmit={submit}>
+    <h3>{mode === 'register' ? t('Create your Winonela account') : mode === 'recover' ? t('Set or reset your password') : mode === 'set-password' ? t('Choose a new password') : t('Sign in to Winonela')}</h3>
+    {mode !== 'set-password' && <>
+      {input(email, setEmail, { type: 'email', autoComplete: 'email', autoCapitalize: 'none', placeholder: t('Email address'), required: true, maxLength: 254 })}
+      <div style={{ height: 10 }} />
+    </>}
+    {mode === 'register' && <>
+      {input(nickname, setNickname, { type: 'text', autoComplete: 'nickname', placeholder: t('Nickname'), required: true, maxLength: 40 })}
+      <div style={{ height: 10 }} />
+    </>}
+    {(mode === 'login' || mode === 'register' || mode === 'set-password') && <>
+      {input(password, setPassword, { type: 'password', autoComplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: mode === 'login' ? t('Password') : t('Password (10 characters minimum)'), required: true, minLength: 10, maxLength: 128 })}
+      {mode !== 'login' && <><div style={{ height: 10 }} />{input(again, setAgain, { type: 'password', autoComplete: 'new-password', placeholder: t('Repeat password'), required: true, minLength: 10, maxLength: 128 })}</>}
+    </>}
+    {message && <div className="small muted" role="status" style={{ marginTop: 12 }}>{message}</div>}
+    {error && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 10 }}>{error}</div>}
+    <div style={{ height: 14 }} />
+    <Button type="submit" variant="primary" disabled={busy}>{busy ? t('Please wait…') : mode === 'register' ? t('Create account') : mode === 'recover' ? t('Email me a secure link') : mode === 'set-password' ? t('Set password') : t('Sign in')}</Button>
+    {mode === 'login' && <div style={{ marginTop: 8, display: 'grid', gap: 4 }}>
+      <Button type="button" variant="ghost" size="sm" onClick={() => { setMode('recover'); setError(''); setMessage('') }}>{t('Forgot password?')}</Button>
+    </div>}
+    {mode !== 'set-password' && <div className="dim small" style={{ marginTop: 14, textAlign: 'center' }}>
+      {mode === 'register' ? <Button type="button" variant="ghost" size="sm" onClick={() => setMode('login')}>{t('Already have an account? Sign in')}</Button>
+        : mode === 'recover' ? <Button type="button" variant="ghost" size="sm" onClick={() => { setMode('login'); setError(''); setMessage('') }}>{t('Back to sign in')}</Button>
+          : <Button type="button" variant="ghost" size="sm" onClick={() => { setMode('register'); setError(''); setMessage('') }}>{t('Create an account')}</Button>}
+    </div>}
+    {mode === 'set-password' && <div className="dim small" style={{ marginTop: 12 }}>{t('Your email link proves ownership of this account. Set a password to finish signing in.')}</div>}
+  </form>
+}
+
+export function openWinonelaAccount(initialMode = 'login') {
+  useUI.getState().openSheet(close => <AccountAccessSheet close={close} initialMode={initialMode} />)
+}
+
+export function WinonelaAuthBridge() {
+  useEffect(() => {
+    let alive = true
+    let recoveryFormOpen = false
+    let profileRequest = 0
+    const consumedUrls = new Set()
+    const showSetPassword = () => {
+      if (recoveryFormOpen) return
+      recoveryFormOpen = true
+      useUI.getState().openSheet(close => <AccountAccessSheet close={() => { recoveryFormOpen = false; close() }} initialMode="set-password" />)
+    }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      const userId = session?.user.id
+      if (!userId) profileRequest++
+      publishAuth(session)
+      if (session) useStore.getState().setGuest(true)
+      if (event === 'PASSWORD_RECOVERY') showSetPassword()
+      if (userId && ['INITIAL_SESSION', 'SIGNED_IN'].includes(event)) {
+        const request = ++profileRequest
+        window.setTimeout(async () => {
+          if (!alive || recoveryFormOpen || request !== profileRequest) return
+          try {
+            const { session: current, profile } = await getWinonelaAccount()
+            const active = authSnapshot.session
+            if (!alive || request !== profileRequest || current?.user.id !== userId || active?.user.id !== userId) return
+            if (profile?.legacy_pending) showSetPassword()
+          } catch { /* App startup remains available if the account API is offline. */ }
+        }, 0)
+      }
+    })
+    let appListener
+    if (MOBILE) {
+      import('@capacitor/app').then(async ({ App }) => {
+        if (!alive) return
+        const handleUrl = url => {
+          if (!url?.startsWith('winonela://auth/callback') || consumedUrls.has(url)) return
+          consumedUrls.add(url)
+          void supabase.auth.exchangeCodeForSession(url)
+        }
+        appListener = await App.addListener('appUrlOpen', ({ url }) => {
+          handleUrl(url)
+        })
+        const launch = await App.getLaunchUrl()
+        handleUrl(launch?.url)
+      }).catch(() => {})
+    }
+    return () => { alive = false; subscription.unsubscribe(); void appListener?.remove() }
+  }, [])
+  return null
+}
+
+export function WinonelaAccountPanel() {
+  const [session, setSession] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const refresh = async () => {
+    try {
+      const result = await getWinonelaAccount()
+      setSession(result.session); setProfile(result.profile)
+    } catch (cause) { setError(cause?.message || t('Account details could not be loaded.')) }
+  }
+  useEffect(() => {
+    void refresh()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'PASSWORD_RECOVERY', 'USER_UPDATED'].includes(event)) {
+        window.setTimeout(() => { if (nextSession) void refresh(); else setProfile(null) }, 0)
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const signOut = async () => {
+    setBusy(true); setError('')
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+    setBusy(false)
+    if (signOutError) setError(signOutError.message)
+    else { setSession(null); setProfile(null); toast(t('Signed out of your Winonela account.')) }
+  }
+
+  return <Section title={t('Winonela account')} footer={t('Your workout history stays on this device; account sign-in does not upload it.')}>
+    {!session ? <>
+      <Row icon="personCircle" iconTint="var(--acc)" title={t('Sign in or create an account')}
+        subtitle={t('Use your email to access your Winonela account. Training data stays local.')}
+        accessory="chevron" onClick={() => openWinonelaAccount('login')} />
+      <Row icon="plusCircle" iconTint="var(--blue)" title={t('Create account')} accessory="chevron"
+        onClick={() => openWinonelaAccount('register')} />
+    </> : <>
+      <Row icon="mail" iconTint="var(--blue)" title={profile?.nickname || t('Winonela account')}
+        subtitle={profile?.email || session.user?.email || ''} />
+      {profile?.legacy && <Row icon="personCircle" iconTint="var(--green)" title={t('Historical Winonela profile restored')}
+        subtitle={profile.nickname || t('Your original profile is linked to this email.')} />}
+      {profile?.legacy && profile?.order_number && <Row icon="lock" iconTint="var(--grey)" title={t('Legacy order number')}
+        value={profile.order_number} />}
+      {error && <div className="small" role="alert" style={{ padding: 12, color: 'var(--red)' }}>{error}</div>}
+      <Row icon="lock" iconTint="var(--grey)" title={t('Forgot password?')} accessory="chevron"
+        onClick={() => openWinonelaAccount('recover')} />
+      <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={signOut} />
+    </>}
+  </Section>
+}

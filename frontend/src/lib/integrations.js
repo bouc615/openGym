@@ -199,7 +199,9 @@ export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */
 export function directory(ctx) {
   // openGym Offline (lib/build-caps.js): only what works without a network (the health store, files).
-  const net = new Set(ctx.offline ? OFFLINE_OFF_CARDS : [])
+  // Network-only items disabled by this brand are unavailable in every build; Offline adds its
+  // own exclusions to the same build-caps list. Keeping this check here also closes search hits.
+  const net = new Set(OFFLINE_OFF_CARDS)
   return CATEGORIES.map(cat => ({
     ...cat,
     cards: CARDS.filter(c => c.cat === cat.id && !net.has(c.id) && !(CARD_MODULE[c.id] && ctx.mod && !ctx.mod(CARD_MODULE[c.id]))).map(c => ({ ...c, state: cardState(c.id, ctx) })).filter(c => c.state),

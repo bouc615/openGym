@@ -8,6 +8,8 @@ import { guestAllowed } from '../lib/guest.js'
 import { useState, useRef, useEffect } from 'react'
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageChip from '../components/LanguageChip.jsx'
+import { BRAND } from '../lib/brand.js'
+import { WinonelaLoginPage } from '../components/WinonelaAccount.jsx'
 import { Button, Segmented } from '../components/ui.jsx'
 import { askAddDeviceData } from '../sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from '../components/PasswordAuth.jsx'
@@ -105,6 +107,9 @@ export default function Login() {
     <h1 style={{ margin: '0 0 10px', display: 'flex', justifyContent: 'center' }}><BrandLogo size={36} /></h1>
   </>
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
+
+  // Winonela account entry is email-first; no guest or upstream identity path.
+  if (!BRAND.requireServerChoice) return <WinonelaLoginPage />
 
   // Demo build: no backend to sign in against — the only way in is the local guest profile.
   if (DEMO) return (

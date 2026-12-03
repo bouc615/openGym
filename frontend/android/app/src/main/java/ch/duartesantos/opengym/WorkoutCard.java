@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import java.util.UUID;
 import org.json.JSONArray;

@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -13,13 +13,13 @@ import org.json.JSONObject;
  * the card's own PendingIntents reach it.
  */
 public class WorkoutCardReceiver extends BroadcastReceiver {
-    static final String LOG = "ch.duartesantos.opengym.card.LOG";
-    static final String NEXT = "ch.duartesantos.opengym.card.NEXT";
-    static final String SKIP = "ch.duartesantos.opengym.card.SKIP";
+    static final String LOG = "com.winonela.pilates.card.LOG";
+    static final String NEXT = "com.winonela.pilates.card.NEXT";
+    static final String SKIP = "com.winonela.pilates.card.SKIP";
     // The live widget builder's buttons (v1.4.5): − + and effort, +15 s, and the queued ones.
-    static final String ADJ = "ch.duartesantos.opengym.card.ADJ";
-    static final String ADD_REST = "ch.duartesantos.opengym.card.ADD_REST";
-    static final String QUEUE = "ch.duartesantos.opengym.card.QUEUE";
+    static final String ADJ = "com.winonela.pilates.card.ADJ";
+    static final String ADD_REST = "com.winonela.pilates.card.ADD_REST";
+    static final String QUEUE = "com.winonela.pilates.card.QUEUE";
     static final String EXTRA_FIELD = "field";
     static final String EXTRA_DIR = "dir";
     static final String EXTRA_KIND = "kind";

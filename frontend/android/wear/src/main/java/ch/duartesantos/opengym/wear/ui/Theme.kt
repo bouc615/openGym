@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
-import ch.duartesantos.opengym.wear.Hex
-import ch.duartesantos.opengym.wear.WatchSettings
+import com.winonela.pilates.wear.Hex
+import com.winonela.pilates.wear.WatchSettings
 
 /*
  * openGym on the wrist, the same look as the Apple Watch (ios/App/Watch/Theme.swift): the app's
@@ -108,7 +108,7 @@ fun CapText(content: @Composable () -> Unit) {
 }
 
 /** 62.5 → "62.5", 60.0 → "60", 1.25 → "1.25". */
-fun fmt(v: Double?): String = ch.duartesantos.opengym.wear.formatNumber(v ?: 0.0)
+fun fmt(v: Double?): String = com.winonela.pilates.wear.formatNumber(v ?: 0.0)
 
 /** 3125 s → "52:05", 4000 s → "1:06:40". */
 fun clock(sec: Long): String {

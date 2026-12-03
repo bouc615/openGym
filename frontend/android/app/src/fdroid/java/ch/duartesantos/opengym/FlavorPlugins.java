@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym;
+package com.winonela.pilates;
 
 /** F-Droid installs the updates itself: no updater in this build, like the Play one. */
 final class FlavorPlugins {

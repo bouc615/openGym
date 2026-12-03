@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.wearable.DataEvent

@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -77,8 +77,8 @@ import androidx.compose.ui.unit.sp
 import android.view.HapticFeedbackConstants
 import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.material3.Text
-import ch.duartesantos.opengym.wear.R
-import ch.duartesantos.opengym.wear.SyncState
+import com.winonela.pilates.wear.R
+import com.winonela.pilates.wear.SyncState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -360,7 +360,7 @@ fun rememberNow(fast: Boolean = false): Long {
 @Composable
 fun TimeBar(start: Long, end: Long, color: Color, modifier: Modifier = Modifier) {
     val now = rememberNow()
-    val left = ch.duartesantos.opengym.wear.RestMath.left(start, end, now)
+    val left = com.winonela.pilates.wear.RestMath.left(start, end, now)
     val dim = LocalAmbient.current
     Box(modifier.height(5.dp).fillMaxWidth().clip(CircleShape).background(Og.Surface2)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(left).clip(CircleShape).background(color.copy(alpha = if (dim) 0.6f else 1f)))

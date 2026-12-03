@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear
+package com.winonela.pilates.wear
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Debug builds only: a script plays the phone (no paired phone in the emulator).
- *   adb shell am broadcast -a ch.duartesantos.opengym.wear.RIG -p <pkg> --es do snap   applies files/rig-snapshot.json
+ *   adb shell am broadcast -a com.winonela.pilates.wear.RIG -p <pkg> --es do snap   applies files/rig-snapshot.json
  *   ... --es do snap-msg --el at <stamp>                                                  the same as the phone's message (WearListener's SNAPSHOT message path: stamp order, clock offset)
  *   ... --es do near --ez near false                                                     phone out of reach / back
  *   ... --es do dump                                                                     outbox + state to files/rig-dump.json

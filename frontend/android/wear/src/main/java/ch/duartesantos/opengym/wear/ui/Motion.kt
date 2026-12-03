@@ -1,4 +1,4 @@
-package ch.duartesantos.opengym.wear.ui
+package com.winonela.pilates.wear.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -35,9 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.Text
-import ch.duartesantos.opengym.wear.Countdown
-import ch.duartesantos.opengym.wear.R
-import ch.duartesantos.opengym.wear.RestMath
+import com.winonela.pilates.wear.Countdown
+import com.winonela.pilates.wear.R
+import com.winonela.pilates.wear.RestMath
 
 /*
  * Motion on the wrist, calm and with a reason (a glance mid-set is a second long), as on the Apple
