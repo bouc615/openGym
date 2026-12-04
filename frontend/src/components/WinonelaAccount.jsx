@@ -39,18 +39,23 @@ export function WinonelaLoginPage() {
       if (!agreed) throw new Error('Please agree to the Terms of Service and Privacy Policy to continue.')
       if (step === 'email') {
         const normalized = normalizeAccountEmail(email)
-        const login = await supabase.auth.signInWithPassword({ email: normalized, password })
-        if (!login.error) {
-          navigate('/home', { replace: true })
-          return
-        }
-        const knownCredentialFailure = ['invalid_credentials', 'invalid_login_credentials', 'user_not_found'].includes(login.error.code) || /invalid login credentials/i.test(login.error.message)
-        if (!knownCredentialFailure) throw login.error
-        const result = await resolveAccountEmail(normalized)
         setEmail(normalized)
-        if (result.kind === 'new') setStep('register')
-        else if (result.kind === 'legacy-password') setStep('legacy-password')
-        else setError('Email or password incorrect. If you forgot your password, you can reset it by email.')
+        const intent = event.nativeEvent?.submitter?.value || 'signin'
+        if (intent === 'create') {
+          const result = await resolveAccountEmail(normalized)
+          if (result.kind === 'new') setStep('register')
+          else if (result.kind === 'legacy-password') setStep('legacy-password')
+          else setError('An account already exists for this email. Sign in or reset your password.')
+        } else {
+          if (!password) throw new Error('Enter your password to sign in.')
+          const login = await supabase.auth.signInWithPassword({ email: normalized, password })
+          if (!login.error) navigate('/home', { replace: true })
+          else {
+            const knownCredentialFailure = ['invalid_credentials', 'invalid_login_credentials', 'user_not_found'].includes(login.error.code) || /invalid login credentials/i.test(login.error.message)
+            if (!knownCredentialFailure) throw login.error
+            setError('Email or password incorrect. If you forgot your password, you can reset it by email.')
+          }
+        }
       } else if (step === 'recover') {
         await requestAccountRecovery(email)
         setNotice('If this email belongs to an account, a password reset link has been sent.')
@@ -76,12 +81,15 @@ export function WinonelaLoginPage() {
       {step === 'legacy-password' && <p style={{ margin:'0 0 14px', fontSize:14, lineHeight:1.5, color:'#555' }}>We found your Winonela account. Set a password to finish signing in.</p>}
       <form onSubmit={submit} style={{ display:'grid', gap:10 }}>
       {(step === 'email' || step === 'recover') && input(email, setEmail, { type:'email', autoComplete:'email', autoCapitalize:'none', placeholder:'Enter your email', required:true, maxLength:254, autoFocus:true })}
-      {['email','password','register','legacy-password'].includes(step) && input(password, setPassword, { type:'password', placeholder:step === 'register' || step === 'legacy-password' ? 'Password (10 characters minimum)' : 'Password', autoComplete:step === 'email' || step === 'password' ? 'current-password' : 'new-password', minLength:step === 'register' || step === 'legacy-password' ? 10 : undefined, maxLength:128, required:true })}
+      {['email','password','register','legacy-password'].includes(step) && input(password, setPassword, { type:'password', placeholder:step === 'register' || step === 'legacy-password' ? 'Password (10 characters minimum)' : 'Password', autoComplete:step === 'email' || step === 'password' ? 'current-password' : 'new-password', minLength:step === 'register' || step === 'legacy-password' ? 10 : undefined, maxLength:128, required:step !== 'email' })}
       {step === 'register' && input(nickname, setNickname, { placeholder:'Nickname', autoComplete:'nickname', maxLength:40, required:true })}
       {['register','legacy-password'].includes(step) && input(again, setAgain, { type:'password', placeholder:'Confirm password', autoComplete:'new-password', minLength:10, maxLength:128, required:true })}
       {error && <div className="small" role="alert" style={{color:'#b42318'}}>{error}</div>}
       {notice && <div className="small" role="status" style={{color:'#555'}}>{notice}</div>}
-      <Button type="submit" variant="primary" disabled={busy || !agreed}>{busy ? 'Please wait…' : step === 'email' ? 'Continue' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>
+      {step === 'email' ? <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+        <Button type="submit" name="intent" value="signin" variant="primary" disabled={busy || !agreed}>{busy ? 'Please wait…' : 'Sign in'}</Button>
+        <Button type="submit" name="intent" value="create" disabled={busy || !agreed} style={{ background:'#f5f5f5', color:'#171717' }}>Create account</Button>
+      </div> : <Button type="submit" variant="primary" disabled={busy || !agreed}>{busy ? 'Please wait…' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>}
       <label style={{ display:'flex', alignItems:'flex-start', gap:9, marginTop:8, textAlign:'left', fontSize:13, lineHeight:1.5, color:'#555' }}>
         <input type="checkbox" required checked={agreed} onChange={event => setAgreed(event.target.checked)} style={{ marginTop:3, flex:'none', accentColor:'var(--acc)' }} />
         <span>I have read and agree to the <button type="button" onClick={() => setLegalPolicy('terms')} style={{ color:'#21683b', textDecoration:'underline', textUnderlineOffset:2 }}>Terms of Service</button> and <button type="button" onClick={() => setLegalPolicy('privacy')} style={{ color:'#21683b', textDecoration:'underline', textUnderlineOffset:2 }}>Privacy Policy</button>.</span>
