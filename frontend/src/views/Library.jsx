@@ -4,7 +4,7 @@ import { useUI } from '../store/useUI.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { searchWithBrands } from '../lib/brand-search.js'
-import { EXDB, BODYPARTS, allExercises, byCategories, byEquipment, togglePick, warmSearch, similarExercises } from '../lib/exercises.js'
+import { BODYPARTS, allExercises, byCategories, byEquipment, togglePick, warmSearch, similarExercises } from '../lib/exercises.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { NotHereButton } from '../components/MachinePicker.jsx'
@@ -28,6 +28,7 @@ import { isOn } from '../lib/modules.js'
 export default function Library() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  useStore(s => s.catalogVersion)
   // The server's community library (views/Community.jsx), where it has one.
   const community = useStore(s => libraryOn(s.config, s.user)) && isOn(S, 'community')
   const [q, setQ] = useState('')
@@ -101,14 +102,15 @@ export default function Library() {
     {/* in season, a string of lights or a few bats along the header (components/Seasonal.jsx) */}
     <div className="hdr lib-hdr"><SeasonDeco spot="header-bats" /><div><h1>{t('Exercises')}</h1></div>
       <div className="row lib-hdr-btns" style={{ gap: 6 }}>
+        <Button size="sm" variant="tinted" onClick={() => nav('/courses')}>{t('Reformer courses')}</Button>
         {community && <Button size="sm" variant="tinted" icon="globe" onClick={() => nav('/community')}>{t('Community')}</Button>}
         <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
         {/* Bodyweight skill chains, easiest to hardest (components/Ladders.jsx). */}
         <Button size="sm" variant="tinted" icon="stairs" onClick={laddersSheet} data-ladders>{t('Ladders')}</Button>
       </div>
       <div className="sub lib-count">{ownCount
-        ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
-        : t('{0} exercises with animations', EXDB.length)}</div>
+        ? tn('{1} Winonela exercises + 1 of your own', '{1} Winonela exercises + {0} of your own', ownCount, allExercises(S).length - ownCount)
+        : t('{0} Reformer exercises', allExercises(S).length)}</div>
     </div>
     <div className="search-row" data-tour="lib-search" style={{ marginBottom: 10 }}><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} />

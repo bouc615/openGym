@@ -2,6 +2,7 @@ import { t } from './i18n-core.js'
 import { EXDB } from './exercises-data.js'
 import { ownsNoDumbbells } from './dumbbells.js'
 import { machineKindOf, profileMachines, NO_MACHINE } from './machine-kinds.js'
+import { BRAND } from './brand.js'
 
 // Pieces of kit the catalogue never names as an exercise's equipment — "dumbbell bench press" is
 // tagged `dumbbell`, yet it needs a bench; "chin-up" is tagged `body weight`, yet it needs a bar.
@@ -37,6 +38,7 @@ export function accessoriesOf(ex) {
 // Every equipment value present in the catalogue, most common first, then the accessories —
 // this becomes the checklist Settings shows when you build a profile.
 export const ALL_EQUIPMENT = (() => {
+  if (BRAND.singleEquipment) return ['Pilates Reformer']
   const c = {}
   EXDB.forEach(e => { if (e.eq) c[e.eq] = (c[e.eq] || 0) + 1 })
   const ranked = Object.keys(c).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1))

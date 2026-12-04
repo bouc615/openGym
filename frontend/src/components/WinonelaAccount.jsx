@@ -6,6 +6,7 @@ import { t } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
 import { BRAND } from '../lib/brand.js'
 import { completeAccountRecovery, getWinonelaAccount, normalizeAccountEmail, registerAccount, requestAccountRecovery, resolveAccountEmail, setLegacyAccountPassword, supabase } from '../lib/winonela-account.js'
+import { winonelaApi } from '../lib/winonela-api.js'
 import { Button, Row, Section } from './ui.jsx'
 
 const toast = value => useUI.getState().toast(value)
@@ -177,6 +178,21 @@ export function WinonelaAuthBridge() {
     let recoveryFormOpen = false
     let profileRequest = 0
     const consumedUrls = new Set()
+    let syncUserId = null
+    const startDataSync = session => {
+      if (!session?.user?.id) {
+        syncUserId = null
+        import('../lib/winonela-sync.js').then(module => module.stopWinonelaSync()).catch(() => {})
+        useStore.setState({ user: null })
+        return
+      }
+      syncUserId = session.user.id
+      localStorage.removeItem('gym_guest')
+      useStore.setState({ user: { id: session.user.id, name: String(session.user.user_metadata?.nickname || session.user.email || ''), email: session.user.email } })
+      import('../lib/winonela-sync.js').then(module => {
+        if (alive && syncUserId === session.user.id) void module.startWinonelaSync(session)
+      }).catch(() => {})
+    }
     const showSetPassword = () => {
       if (recoveryFormOpen) return
       recoveryFormOpen = true
@@ -186,7 +202,7 @@ export function WinonelaAuthBridge() {
       const userId = session?.user.id
       if (!userId) profileRequest++
       publishAuth(session)
-      if (session) useStore.getState().setGuest(true)
+      if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) startDataSync(session)
       if (event === 'PASSWORD_RECOVERY') showSetPassword()
       if (userId && ['INITIAL_SESSION', 'SIGNED_IN'].includes(event)) {
         const request = ++profileRequest
@@ -225,13 +241,16 @@ export function WinonelaAuthBridge() {
 export function WinonelaAccountPanel() {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [orderNumber, setOrderNumber] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   const refresh = async () => {
     try {
       const result = await getWinonelaAccount()
       setSession(result.session); setProfile(result.profile)
+      setOrderNumber(result.profile?.order_number || '')
     } catch (cause) { setError(cause?.message || t('Account details could not be loaded.')) }
   }
   useEffect(() => {
@@ -253,10 +272,23 @@ export function WinonelaAccountPanel() {
     else { setSession(null); setProfile(null); toast(t('Signed out of your Winonela account.')) }
   }
 
-  return <Section title={t('Winonela account')} footer={t('Your workout history stays on this device; account sign-in does not upload it.')}>
+  const redeem = async event => {
+    event.preventDefault()
+    if (busy || !orderNumber.trim()) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await winonelaApi.redeemOrder(orderNumber.trim())
+      await refresh()
+      window.dispatchEvent(new Event('winonela-entitlement-changed'))
+      setNotice(t('Pilates Reformer is unlocked for your account.'))
+    } catch (cause) { setError(cause?.message || t('Order could not be linked. Check the number and try again.')) }
+    finally { setBusy(false) }
+  }
+
+  return <Section title={t('Winonela account')} footer={t('Your account and training records are stored securely with Winonela.')}>
     {!session ? <>
       <Row icon="personCircle" iconTint="var(--acc)" title={t('Sign in or create an account')}
-        subtitle={t('Use your email to access your Winonela account. Training data stays local.')}
+        subtitle={t('Use your email to access your Winonela account and sync training data.')}
         accessory="chevron" onClick={() => openWinonelaAccount('login')} />
       <Row icon="plusCircle" iconTint="var(--blue)" title={t('Create account')} accessory="chevron"
         onClick={() => openWinonelaAccount('register')} />
@@ -267,6 +299,15 @@ export function WinonelaAccountPanel() {
         subtitle={profile.nickname || t('Your original profile is linked to this email.')} />}
       {profile?.legacy && profile?.order_number && <Row icon="lock" iconTint="var(--grey)" title={t('Legacy order number')}
         value={profile.order_number} />}
+      <Row icon={profile?.order_number ? 'check' : 'lock'} iconTint={profile?.order_number ? 'var(--green)' : 'var(--grey)'}
+        title={t('Pilates Reformer')} value={profile?.order_number ? t('Unlocked') : t('Locked')} />
+      {!profile?.order_number && <form onSubmit={redeem} style={{ display:'grid', gridTemplateColumns:'1fr auto', gap:8, padding:'8px 12px 12px' }}>
+        <input className="input" value={orderNumber} onChange={event => setOrderNumber(event.target.value)}
+          placeholder={t('Amazon order number')} autoComplete="off" maxLength={64} disabled={busy} required />
+        <Button type="submit" variant="primary" disabled={busy || !orderNumber.trim()}>{busy ? t('Please wait…') : t('Unlock')}</Button>
+        <div className="muted small" style={{ gridColumn:'1 / -1' }}>{t('Enter the Amazon order number for your Winonela Reformer.')}</div>
+      </form>}
+      {notice && <div className="small" role="status" style={{ padding:12, color:'var(--green)' }}>{notice}</div>}
       {error && <div className="small" role="alert" style={{ padding: 12, color: 'var(--red)' }}>{error}</div>}
       <Row icon="lock" iconTint="var(--grey)" title={t('Forgot password?')} accessory="chevron"
         onClick={() => openWinonelaAccount('recover')} />

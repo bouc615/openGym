@@ -4,7 +4,8 @@ import { MOBILE } from './mobile.js'
 // Auth is proxied through winonela.com/api/app-auth. No service key or Supabase project key ships
 // in the App; the proxy adds the public Auth key server-side. The local workout profile stays local.
 // Cross-origin preflight requests cannot follow the apex domain redirect.
-const accountApiBase = import.meta.env.VITE_WINONELA_API_BASE || (import.meta.env.DEV ? 'http://localhost:3403' : 'https://www.winonela.com')
+export const winonelaApiBase = import.meta.env.VITE_WINONELA_API_BASE || (import.meta.env.DEV ? 'http://localhost:3403' : 'https://www.winonela.com')
+const accountApiBase = winonelaApiBase
 const authUrl = `${accountApiBase}/api/app-auth`
 const authKey = 'winonela-app-auth-proxy'
 

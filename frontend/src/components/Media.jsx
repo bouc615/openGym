@@ -33,7 +33,8 @@ export default function Media(p) {
   // Yours or the animation, whichever the exercise shows first, with a switch on the picture.
   const flip = own && p.ex?.gif ? <OwnMediaFlip exId={p.ex.id} showing={own.show} /> : null
   return <>
-    {custom ? <CustomMedia {...p} />
+    {p.ex?.winonela && p.ex.video ? <video className="ex-video" src={p.ex.video} poster={p.ex.img || undefined} controls playsInline preload="metadata" />
+      : custom ? <CustomMedia {...p} />
       : own && (own.show === 'own' || !p.ex?.gif)
         ? <div className="own-wrap"><CustomMedia {...p} ex={{ ...p.ex, custom: true, media: own.m, url: undefined }} />{flip}</div>
         : own ? <div className="own-wrap"><BuiltinMedia {...p} />{flip}</div> : <BuiltinMedia {...p} />}

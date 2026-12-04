@@ -3,6 +3,7 @@ import MUSCLE_MAP from './exercise-muscle-map.json' with { type: 'json' }
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
 import { t, getVersion, exerciseNameSearchText, bindOwnExercise } from './i18n-core.js'
 import { exerciseAliases, aliasSnapshot } from './exercise-aliases.js'
+import { BRAND } from './brand.js'
 
 export { EXDB }
 
@@ -20,6 +21,10 @@ const catalogueExercise = ex => {
 }
 
 export const CATALOGUE = EXDB.map(catalogueExercise)
+const ORIGINAL_CATALOGUE = [...CATALOGUE]
+const remoteExerciseIds = new Set()
+const winonelaLegacyIds = new Map()
+const exerciseNameKey = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 // The generated dataset already supplies secondary muscles for most exercises. Keep the
 // handful of conservative catalogue additions that are useful to the muscle map here so a
@@ -55,6 +60,39 @@ for (const [id, to] of Object.entries(EXALIAS)) {
 // already in state is left alone: rewriting it would move history behind the user's back.
 export const canonicalExId = id => (typeof id === 'string' && Object.hasOwn(EXALIAS, id) && EXIDX[EXALIAS[id]] ? EXALIAS[id] : id)
 export const BODYPARTS = [...new Set(CATALOGUE.map(e => e.bp))].sort()
+
+// Winonela exercise IDs come from public.videos. Keep the backend id visible in a stable namespaced
+// client id, while retaining the numeric value for course/exercise API requests.
+export function registerWinonelaExercises(rows) {
+  remoteExerciseIds.forEach(id => { delete EXIDX[id] })
+  remoteExerciseIds.clear()
+  const exercises = (Array.isArray(rows) ? rows : []).filter(row => row && Number.isInteger(Number(row.id)) && row.title)
+    .map(row => {
+      const id = `winonela-ex-${Number(row.id)}`
+      const bodyPart = String(row.body_part || 'full body').trim().toLowerCase().replace(/\s+/g, '_')
+      remoteExerciseIds.add(id)
+      return {
+        id, winonelaId: Number(row.id), winonela: true, n: String(row.title),
+        tg: bodyPart, bp: bodyPart, eq: 'Pilates Reformer', cat: 'strength',
+        desc: row.description || '', cues: row.key_points || '', mistakes: row.common_mistakes || '',
+        volume: row.training_volume || '', video: row.video_url || '', img: row.cover_url || '',
+        difficulty: row.difficulty || 'beginner',
+      }
+    })
+  winonelaLegacyIds.clear()
+  const currentByName = new Map(exercises.map(exercise => [exerciseNameKey(exercise.n), exercise.id]))
+  for (const old of ORIGINAL_CATALOGUE) {
+    const replacement = currentByName.get(exerciseNameKey(old.n))
+    if (replacement) winonelaLegacyIds.set(String(old.id), replacement)
+  }
+  CATALOGUE.splice(0, CATALOGUE.length, ...exercises)
+  for (const exercise of exercises) { EXIDX[exercise.id] = exercise; BUILTIN.add(exercise) }
+  const parts = [...new Set(exercises.map(exercise => exercise.bp))].sort()
+  BODYPARTS.splice(0, BODYPARTS.length, ...parts)
+  ORIGINAL_CATALOGUE.forEach(exercise => BUILTIN.add(exercise))
+  return exercises
+}
+export const winonelaExerciseId = id => winonelaLegacyIds.get(String(id)) || id
 
 // Equipment options present in a given list of exercises, most common first (issue #6).
 // Deriving them from the *already filtered* list keeps the chip row short and means
@@ -144,6 +182,7 @@ export function healCustomEx(list) {
 // lib/exercise-merge.js): a catalogue exercise cannot be removed, so a merge hides it instead.
 export const allExercises = st => {
   const all = [...(st?.customEx || []), ...CATALOGUE]
+  if (BRAND.singleEquipment) return all.filter(ex => ex?.winonela === true || String(ex?.eq || '').toLowerCase() === 'pilates reformer')
   const m = st?.exMerged
   if (!m || typeof m !== 'object') return all
   const away = new Set(Object.keys(m).filter(k => m[k] && m[k].into))
@@ -223,7 +262,7 @@ export const figureOf = S => (S?.exFigure === 'female' || S?.exFigure === 'male'
   ? S.exFigure
   : (S?.body === 'female' ? 'female' : 'male')
 const drawing = (ex, figure) => (figure === 'female' ? ex.fv : figure === 'male' ? ex.mv : null) || null
-export const imgSrc = (ex, figure) => IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
+export const imgSrc = (ex, figure) => ex?.winonela ? (ex.img || null) : IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
 const clipFile = f => (CLIP_EXT !== '.mp4' && f.endsWith('.mp4') ? f.slice(0, -4) + CLIP_EXT : f)
 export const gifSrc = (ex, figure) => GIF_BASE + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif)
 // The catalogue's animations are short MP4 loops; a fork's or an older build's may still be GIFs.

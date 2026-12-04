@@ -35,6 +35,8 @@ import { WC_DEFAULT } from '../lib/workout-controls.js'
 import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
 import { pushSupported, disablePush } from '../lib/push.js'
+import { supabase } from '../lib/winonela-account.js'
+import { registerWinonelaExercises } from '../lib/exercises.js'
 
 const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -782,7 +784,7 @@ export const useStore = create((set, get) => {
     // server — goes to the file at once. Until it does, the file holds the copy it replaced,
     // which looks newer, and a start in between would take that one back (restoreFromMirror).
     if (MOBILE) nativePersist(!stamp || workoutMoved)
-    if (push && get().user) {
+    if (push && get().user && !BRAND.serverData) {
       // Before boot has pulled, the copy in hand may be older than the server's: a push now
       // would carry it with a stale (or no) baseRev. It waits for finishBoot.
       if (!get().ready) { pushPending = true; return }
@@ -806,7 +808,7 @@ export const useStore = create((set, get) => {
   // server is pushed on the same occasion. A phone that sat in a pocket all afternoon and a
   // desktop tab left open all week used to show, and then push, whatever they last had.
   const checkRev = async (force = false) => {
-    if (sandbox) return
+    if (sandbox || BRAND.serverData) return
     if (!get().user || !get().ready || document.visibilityState === 'hidden') return
     if (!force && Date.now() - lastCheck < CHECK_MIN_MS) return
     lastCheck = Date.now()
@@ -1552,6 +1554,7 @@ export const useStore = create((set, get) => {
 
   return {
     S: S0,
+    catalogVersion: 0,
     user: user0,
     ready: false,
     // The connection as the screens show it — see statusOf above for every field.
@@ -1567,6 +1570,18 @@ export const useStore = create((set, get) => {
     // once-per-device record (lib/onboarding-perms.js).
     permSteps: false,
     finishPermSteps() { set({ permSteps: false }) },
+    setWinonelaExercises(rows) {
+      const exercises = registerWinonelaExercises(rows)
+      set({ catalogVersion: get().catalogVersion + 1 })
+      return exercises
+    },
+    hydrateWinonelaState(next, userId) {
+      const S = sanitizeAccent(Object.assign(clone(DEF), next))
+      S.customEx = healCustomEx(S.customEx)
+      registerCustom(S.customEx)
+      if (userId) { try { localStorage.setItem('gym_owner', userId) } catch { /* account ownership still lives in Supabase */ } }
+      persist(S, false, false)
+    },
     // The tour's practice workout (see `sandbox` above). `mut` prepares the stand-in copy; what
     // the screens then change in it lasts until leaveTourSandbox, and not a moment longer.
     tourSandbox: false,
@@ -1905,7 +1920,7 @@ export const useStore = create((set, get) => {
     // many asked), and the promise returned covers that follow-up too, so a caller that awaits
     // before signing out knows the last change is on the server.
     async pushState() {
-      if (!get().user) return
+      if (BRAND.serverData || !get().user) return
       if (sandbox) { sandbox.owesPush = true; return }
       clearTimeout(pushTm)
       pushTm = null
@@ -1925,7 +1940,7 @@ export const useStore = create((set, get) => {
     // in the debounce goes first — the server's answer is then the one that already includes it,
     // and the push itself is what catches a conflict.
     async pullState() {
-      if (adoptHold) return   // as pushState: adoptProfile reads the server itself
+      if (BRAND.serverData || adoptHold) return   // Winonela uses entity APIs, not the legacy whole-state endpoint
       if (sandbox) return
       const tok = currentSession()
       if (pulling) return pulling
@@ -2223,6 +2238,17 @@ export const useStore = create((set, get) => {
 
     // Boot: ask the server who we are, then pull.
     async boot() {
+      if (BRAND.serverData && !DEMO) {
+        try {
+          const { data: { session } } = await supabase.auth.getSession()
+          if (session?.user) {
+            localStorage.removeItem('gym_guest')
+            set({ user: { id: session.user.id, name: String(session.user.user_metadata?.nickname || session.user.email || ''), email: session.user.email }, sync: { ...get().sync, auth: false, offline: false } })
+          } else set({ user: null })
+        } catch { set({ user: null }) }
+        finishBoot()
+        return
+      }
       // Mobile build: no backend by default — restore from the file mirror (the durable copy;
       // localStorage may have been evicted since the last run) and go straight in. Unless this
       // device was paired to a server ("connect to my server" mode, lib/remote.js), in which
