@@ -4,7 +4,6 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
-import { BRAND } from '../lib/brand.js'
 import { completeAccountRecovery, getWinonelaAccount, normalizeAccountEmail, registerAccount, requestAccountRecovery, resolveAccountEmail, setLegacyAccountPassword, supabase } from '../lib/winonela-account.js'
 import { winonelaApi } from '../lib/winonela-api.js'
 import { Button, Row, Section } from './ui.jsx'
@@ -29,11 +28,13 @@ export function WinonelaLoginPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const submit = async event => {
     event.preventDefault()
     if (busy) return
     setBusy(true); setError(''); setNotice('')
     try {
+      if (!agreed) throw new Error('Please agree to the Terms of Service and Privacy Policy to continue.')
       if (step === 'email') {
         const normalized = normalizeAccountEmail(email)
         const result = await resolveAccountEmail(normalized)
@@ -58,20 +59,25 @@ export function WinonelaLoginPage() {
     finally { setBusy(false) }
   }
   const input = (value, setValue, props = {}) => <input className="input" value={value} onChange={e => setValue(e.target.value)} disabled={busy} {...props} />
-  const heading = step === 'email' ? 'Sign in with email' : step === 'password' ? 'Enter your password' : step === 'register' ? 'Create your account' : step === 'legacy-password' ? 'Set your password' : 'Reset your password'
-  return <main className="narrow" style={{ display:'flex', flexDirection:'column', justifyContent:'center', minHeight:'82vh', textAlign:'center' }}>
-    <img src="/winonela-logo-black.svg" alt={BRAND.name} width="186" height="38" style={{ alignSelf:'center', width:186, height:'auto', marginBottom:24 }} />
-    <h2 style={{ fontSize:20, margin:'0 0 18px' }}>{heading}</h2>
+  const heading = step === 'email' ? 'Welcome to Winonela' : step === 'password' ? 'Welcome back' : step === 'register' ? 'Create your account' : step === 'legacy-password' ? 'Set your password' : 'Reset your password'
+  return <main className="narrow" style={{ display:'flex', flexDirection:'column', justifyContent:'flex-start', minHeight:'calc(100dvh - var(--sat) - var(--sab) - 48px)', textAlign:'center', maxWidth:480 }}>
+    <img src="/winonela-logo-black.svg" alt="Winonela" width="186" height="38" style={{ alignSelf:'flex-start', width:156, height:'auto', marginBottom:'clamp(150px, 26vh, 360px)' }} />
+    <h1 style={{ fontSize:'clamp(30px, 7vw, 38px)', lineHeight:1.15, letterSpacing:'-.035em', margin:'0 0 12px', fontWeight:650 }}>{heading}</h1>
+    {step === 'email' && <p className="muted" style={{ margin:'0 0 30px', fontSize:16, lineHeight:1.5 }}>Sign in or create an account to train and grow stronger with Winonela.</p>}
+    {step !== 'email' && <p className="muted small" style={{ margin:'0 0 22px' }}>{email}</p>}
     {step === 'legacy-password' && <p className="muted small">We found your Winonela account. Set a password to finish signing in.</p>}
     <form onSubmit={submit} style={{ display:'grid', gap:10 }}>
-      {(step === 'email' || step === 'recover') && input(email, setEmail, { type:'email', autoComplete:'email', autoCapitalize:'none', placeholder:'Email', required:true, maxLength:254, autoFocus:true })}
-      {step !== 'email' && step !== 'recover' && <div className="muted small">{email}</div>}
+      {(step === 'email' || step === 'recover') && input(email, setEmail, { type:'email', autoComplete:'email', autoCapitalize:'none', placeholder:'Enter your email', required:true, maxLength:254, autoFocus:true })}
       {step === 'register' && input(nickname, setNickname, { placeholder:'Nickname', autoComplete:'nickname', maxLength:40, required:true })}
       {['password','register','legacy-password'].includes(step) && input(password, setPassword, { type:'password', placeholder:step === 'password' ? 'Password' : 'Password (10 characters minimum)', autoComplete:step === 'password' ? 'current-password' : 'new-password', minLength:step === 'password' ? undefined : 10, maxLength:128, required:true })}
       {['register','legacy-password'].includes(step) && input(again, setAgain, { type:'password', placeholder:'Confirm password', autoComplete:'new-password', minLength:10, maxLength:128, required:true })}
       {error && <div className="small" role="alert" style={{color:'var(--red)'}}>{error}</div>}
       {notice && <div className="small muted" role="status">{notice}</div>}
-      <Button type="submit" variant="primary" disabled={busy}>{busy ? 'Please wait…' : step === 'email' ? 'Continue' : step === 'password' ? 'Sign in' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>
+      <Button type="submit" variant="primary" disabled={busy || !agreed}>{busy ? 'Please wait…' : step === 'email' ? 'Continue' : step === 'password' ? 'Sign in' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>
+      <label style={{ display:'flex', alignItems:'flex-start', gap:9, marginTop:8, textAlign:'left', fontSize:13, lineHeight:1.5, color:'var(--label-2)' }}>
+        <input type="checkbox" required checked={agreed} onChange={event => setAgreed(event.target.checked)} style={{ marginTop:3, flex:'none', accentColor:'var(--acc)' }} />
+        <span>I have read and agree to the <a href="https://www.minimax.io/terms-of-service-v2.html?show=platform,agent,video" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="https://www.minimax.io/privacy-policy-v2.html?show=platform,agent,video" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
+      </label>
     </form>
     {step === 'email' ? <div className="dim small" style={{marginTop:20}}>New to Winonela? An account will be created automatically.</div> : step === 'recover' ? <div style={{marginTop:14}}>
       <Button type="button" variant="ghost" size="sm" onClick={() => {setStep('password');setError('');setNotice('')}}>Back to sign in</Button>

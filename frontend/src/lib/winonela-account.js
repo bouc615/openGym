@@ -39,7 +39,7 @@ export const supabase = createClient(authUrl, authKey, {
 export const normalizeAccountEmail = email => String(email || '').normalize('NFKC').trim().toLowerCase()
 
 export function accountRedirectUrl() {
-  return MOBILE ? 'winonela://auth/callback' : `${window.location.origin}/?account-recovery=1`
+  return 'https://www.winonela.com/reset-password'
 }
 
 export async function accountApi(action, payload = {}, accessToken) {

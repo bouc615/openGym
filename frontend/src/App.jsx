@@ -375,16 +375,15 @@ function Shell() {
   // brings it back. Finishing stays in the workout's own header and list, not in a bottom button
   // (owner, 2026-10-14: the bottom Complete / Finish button of #563 is gone again).
   const inWorkout = loc.pathname === '/workout' && !!S.active
-  useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout)
-    return () => document.body.classList.remove('no-tabbar')
-  }, [inWorkout])
   // The chat owns the bottom of the screen as well: its composer sits where the tabs would be.
-  // The first-launch card has no tabs either: they changed the route behind it.
-  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || permSteps
-
   const winonelaAuthRequired = !BRAND.requireServerChoice
   const authed = winonelaAuthRequired ? !!accountAuth.session : user || isGuest
+  // Sign-in and first-launch screens have no tab bar; give them the full available height too.
+  const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || permSteps || (winonelaAuthRequired && !authed)
+  useEffect(() => {
+    document.body.classList.toggle('no-tabbar', noTabs)
+    return () => document.body.classList.remove('no-tabbar')
+  }, [noTabs])
   // The first setup is through (sign-in or "Use on this device", and the phone's permission
   // steps): "Want a 1-minute tour?" once, on a profile with nothing logged yet, or "Finish the
   // tour?" once after one was closed halfway (lib/tour.js). In the first idle moment after the
