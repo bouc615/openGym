@@ -4,9 +4,10 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
-import { completeAccountRecovery, getWinonelaAccount, normalizeAccountEmail, registerAccount, requestAccountRecovery, resolveAccountEmail, setLegacyAccountPassword, supabase } from '../lib/winonela-account.js'
+import { completeAccountRecovery, deleteWinonelaAccount, getWinonelaAccount, normalizeAccountEmail, registerAccount, requestAccountRecovery, resolveAccountEmail, setLegacyAccountPassword, supabase } from '../lib/winonela-account.js'
 import { winonelaApi } from '../lib/winonela-api.js'
 import { Button, Row, Section } from './ui.jsx'
+import { WinonelaLegalModal } from './WinonelaLegal.jsx'
 
 const toast = value => useUI.getState().toast(value)
 let authSnapshot = { ready: false, session: null }
@@ -29,6 +30,7 @@ export function WinonelaLoginPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [agreed, setAgreed] = useState(false)
+  const [legalPolicy, setLegalPolicy] = useState(null)
   const submit = async event => {
     event.preventDefault()
     if (busy) return
@@ -58,33 +60,32 @@ export function WinonelaLoginPage() {
     } catch (cause) { setError(cause?.message || 'Could not continue. Please try again.') }
     finally { setBusy(false) }
   }
-  const input = (value, setValue, props = {}) => <input className="input" value={value} onChange={e => setValue(e.target.value)} disabled={busy} {...props} />
-  const heading = step === 'email' ? 'Welcome to Winonela' : step === 'password' ? 'Welcome back' : step === 'register' ? 'Create your account' : step === 'legacy-password' ? 'Set your password' : 'Reset your password'
-  return <main className="narrow" style={{ display:'flex', flexDirection:'column', justifyContent:'flex-start', minHeight:'calc(100dvh - var(--sat) - var(--sab) - 48px)', textAlign:'center', maxWidth:480 }}>
-    <img src="/winonela-logo-black.svg" alt="Winonela" width="186" height="38" style={{ alignSelf:'flex-start', width:156, height:'auto', marginBottom:'clamp(150px, 26vh, 360px)' }} />
-    <h1 style={{ fontSize:'clamp(30px, 7vw, 38px)', lineHeight:1.15, letterSpacing:'-.035em', margin:'0 0 12px', fontWeight:650 }}>{heading}</h1>
-    {step === 'email' && <p className="muted" style={{ margin:'0 0 30px', fontSize:16, lineHeight:1.5 }}>Sign in or create an account to train and grow stronger with Winonela.</p>}
-    {step !== 'email' && <p className="muted small" style={{ margin:'0 0 22px' }}>{email}</p>}
-    {step === 'legacy-password' && <p className="muted small">We found your Winonela account. Set a password to finish signing in.</p>}
-    <form onSubmit={submit} style={{ display:'grid', gap:10 }}>
+  const input = (value, setValue, props = {}) => <input className="input winonela-login-input" value={value} onChange={e => setValue(e.target.value)} disabled={busy} {...props} />
+  return <>
+  <main className="narrow" style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-start', minHeight:'calc(100dvh - var(--sat) - var(--sab) - 48px)', maxWidth:480 }}>
+    <img src="/winonela-logo-black.svg" alt="Winonela" width="186" height="38" style={{ alignSelf:'center', width:156, height:'auto', marginBottom:'clamp(52px, 11vh, 90px)' }} />
+    <section className="winonela-login-card" style={{ width:'100%', margin:'auto 0', borderRadius:22, background:'#fff', color:'#171717', padding:'clamp(20px, 5vw, 28px)', boxShadow:'0 12px 36px rgba(0,0,0,.08)' }}>
+      {step !== 'email' && <p style={{ margin:'0 0 14px', fontSize:14, color:'#555', overflowWrap:'anywhere' }}>{email}</p>}
+      {step === 'legacy-password' && <p style={{ margin:'0 0 14px', fontSize:14, lineHeight:1.5, color:'#555' }}>We found your Winonela account. Set a password to finish signing in.</p>}
+      <form onSubmit={submit} style={{ display:'grid', gap:10 }}>
       {(step === 'email' || step === 'recover') && input(email, setEmail, { type:'email', autoComplete:'email', autoCapitalize:'none', placeholder:'Enter your email', required:true, maxLength:254, autoFocus:true })}
       {step === 'register' && input(nickname, setNickname, { placeholder:'Nickname', autoComplete:'nickname', maxLength:40, required:true })}
       {['password','register','legacy-password'].includes(step) && input(password, setPassword, { type:'password', placeholder:step === 'password' ? 'Password' : 'Password (10 characters minimum)', autoComplete:step === 'password' ? 'current-password' : 'new-password', minLength:step === 'password' ? undefined : 10, maxLength:128, required:true })}
       {['register','legacy-password'].includes(step) && input(again, setAgain, { type:'password', placeholder:'Confirm password', autoComplete:'new-password', minLength:10, maxLength:128, required:true })}
-      {error && <div className="small" role="alert" style={{color:'var(--red)'}}>{error}</div>}
-      {notice && <div className="small muted" role="status">{notice}</div>}
+      {error && <div className="small" role="alert" style={{color:'#b42318'}}>{error}</div>}
+      {notice && <div className="small" role="status" style={{color:'#555'}}>{notice}</div>}
       <Button type="submit" variant="primary" disabled={busy || !agreed}>{busy ? 'Please wait…' : step === 'email' ? 'Continue' : step === 'password' ? 'Sign in' : step === 'recover' ? 'Send reset link' : step === 'register' ? 'Create account' : 'Set password'}</Button>
-      <label style={{ display:'flex', alignItems:'flex-start', gap:9, marginTop:8, textAlign:'left', fontSize:13, lineHeight:1.5, color:'var(--label-2)' }}>
+      <label style={{ display:'flex', alignItems:'flex-start', gap:9, marginTop:8, textAlign:'left', fontSize:13, lineHeight:1.5, color:'#555' }}>
         <input type="checkbox" required checked={agreed} onChange={event => setAgreed(event.target.checked)} style={{ marginTop:3, flex:'none', accentColor:'var(--acc)' }} />
-        <span>I have read and agree to the <a href="https://www.minimax.io/terms-of-service-v2.html?show=platform,agent,video" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="https://www.minimax.io/privacy-policy-v2.html?show=platform,agent,video" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
+        <span>I have read and agree to the <button type="button" onClick={() => setLegalPolicy('terms')} style={{ color:'#21683b', textDecoration:'underline', textUnderlineOffset:2 }}>Terms of Service</button> and <button type="button" onClick={() => setLegalPolicy('privacy')} style={{ color:'#21683b', textDecoration:'underline', textUnderlineOffset:2 }}>Privacy Policy</button>.</span>
       </label>
     </form>
-    {step === 'email' ? <div className="dim small" style={{marginTop:20}}>New to Winonela? An account will be created automatically.</div> : step === 'recover' ? <div style={{marginTop:14}}>
-      <Button type="button" variant="ghost" size="sm" onClick={() => {setStep('password');setError('');setNotice('')}}>Back to sign in</Button>
-    </div> : <div style={{marginTop:14}}>
-      {step === 'password' && <Button type="button" variant="ghost" size="sm" onClick={() => {setStep('recover');setError('')}}>Forgot password?</Button>}
-    </div>}
+    {step === 'recover' && <div style={{marginTop:12, textAlign:'center'}}><Button type="button" variant="ghost" size="sm" onClick={() => {setStep('password');setError('');setNotice('')}}>Back to sign in</Button></div>}
+    {step === 'password' && <div style={{marginTop:8, textAlign:'center'}}><Button type="button" variant="ghost" size="sm" onClick={() => {setStep('recover');setError('')}}>Forgot password?</Button></div>}
+    </section>
   </main>
+  {legalPolicy && <WinonelaLegalModal policy={legalPolicy} onClose={() => setLegalPolicy(null)} />}
+  </>
 }
 
 function AccountAccessSheet({ close, initialMode = 'login' }) {
@@ -171,6 +172,49 @@ function AccountAccessSheet({ close, initialMode = 'login' }) {
           : <Button type="button" variant="ghost" size="sm" onClick={() => { setMode('register'); setError(''); setMessage('') }}>{t('Create an account')}</Button>}
     </div>}
     {mode === 'set-password' && <div className="dim small" style={{ marginTop: 12 }}>{t('Your email link proves ownership of this account. Set a password to finish signing in.')}</div>}
+  </form>
+}
+
+function DeleteWinonelaAccountSheet({ close, email }) {
+  const [confirmation, setConfirmation] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const submit = async event => {
+    event.preventDefault()
+    if (busy || normalizeAccountEmail(confirmation) !== normalizeAccountEmail(email)) return
+    setBusy(true); setError('')
+    try {
+      const userId = await deleteWinonelaAccount()
+      const { stopWinonelaSync } = await import('../lib/winonela-sync.js')
+      stopWinonelaSync()
+      try {
+        localStorage.removeItem(`winonela-account-state:${userId}`)
+        localStorage.removeItem(`winonela-unassigned-state:${userId}`)
+        if (localStorage.getItem('winonela-account-owner') === userId) localStorage.removeItem('winonela-account-owner')
+        if (localStorage.getItem('gym_owner') === userId) localStorage.removeItem('gym_owner')
+      } catch { /* server-side account and training data are already deleted */ }
+      useStore.getState().hydrateWinonelaState({}, null)
+      await supabase.auth.signOut({ scope:'local' })
+      close()
+      toast('Your Winonela account and synced training data have been deleted.')
+    } catch (cause) {
+      setError(cause?.message || 'Could not delete your account. Please try again.')
+      setBusy(false)
+    }
+  }
+  return <form onSubmit={submit}>
+    <h3>Delete this app account?</h3>
+    <p className="muted small" style={{ lineHeight:1.55, margin:'0 0 14px' }}>
+      This permanently deletes your app sign-in, synced plans, workouts, measurements, and app order access. A separate Winonela website account and Amazon order record are not deleted. This cannot be undone.
+    </p>
+    <label className="small" htmlFor="delete-winonela-email" style={{ display:'block', marginBottom:6 }}>Enter {email} to confirm.</label>
+    <input id="delete-winonela-email" className="input" type="email" autoComplete="email" value={confirmation}
+      onChange={event => setConfirmation(event.target.value)} disabled={busy} required />
+    {error && <div className="small" role="alert" style={{ color:'var(--red)', marginTop:10 }}>{error}</div>}
+    <div style={{ display:'grid', gap:8, marginTop:14 }}>
+      <Button type="submit" variant="primary" disabled={busy || normalizeAccountEmail(confirmation) !== normalizeAccountEmail(email)}>{busy ? 'Deleting…' : 'Delete account'}</Button>
+      <Button type="button" variant="ghost" disabled={busy} onClick={close}>Cancel</Button>
+    </div>
   </form>
 }
 
@@ -317,6 +361,8 @@ export function WinonelaAccountPanel() {
       {error && <div className="small" role="alert" style={{ padding: 12, color: 'var(--red)' }}>{error}</div>}
       <Row icon="lock" iconTint="var(--grey)" title={t('Forgot password?')} accessory="chevron"
         onClick={() => openWinonelaAccount('recover')} />
+      <Row icon="trash" iconTint="var(--red)" title="Delete account" subtitle="Permanently remove your account and synced training data"
+        danger accessory="chevron" onClick={() => useUI.getState().openSheet(close => <DeleteWinonelaAccountSheet close={close} email={profile?.email || session.user?.email || ''} />)} />
       <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={signOut} />
     </>}
   </Section>

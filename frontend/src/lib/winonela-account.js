@@ -98,3 +98,11 @@ export async function completeAccountRecovery() {
   return accountApi('complete-recovery', {}, session.access_token)
 }
 
+export async function deleteWinonelaAccount() {
+  const { data: { session }, error } = await supabase.auth.getSession()
+  if (error) throw error
+  if (!session) throw new Error('Sign in again to delete your account.')
+  await accountApi('delete-account', {}, session.access_token)
+  return session.user.id
+}
+

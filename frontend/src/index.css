@@ -1056,6 +1056,8 @@ body.chips-dragging *{cursor:inherit}
   padding:13px 15px;font-size:var(--fs-body);letter-spacing:-.012em;outline:none;
   transition:box-shadow var(--fast);
 }
+.winonela-login-input{min-height:54px;background:#f5f5f5!important;color:#171717;border:1px solid rgba(0,0,0,.12);border-radius:12px}
+.winonela-login-input::placeholder{color:#777}
 .field::placeholder,.input::placeholder{color:var(--label-3)}
 /* The two search boxes sit on a grey fill, where --label-3 is 2.6:1 (dark) and 1.7:1 (light); a placeholder is text */
 .search .input::placeholder,.searchf .field::placeholder{color:var(--label-2)}
